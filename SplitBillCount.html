@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Split Bill - Kalkulator Pembagian Tagihan</title>
+  <meta name="description" content="Kalkulator pembagian tagihan yang sederhana dan modern untuk membagi biaya dengan teman atau keluarga">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/lucide-webfont@latest/dist/css/lucide.min.css" rel="stylesheet">
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes scaleUp {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    @keyframes slideDown {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    .animate-slide-in {
+      animation: slideIn 0.3s ease-out;
+    }
+    .animate-scale-up {
+      animation: scaleUp 0.4s ease-out;
+    }
+    .animate-fade-out {
+      animation: fadeOut 0.3s ease-out forwards;
+    }
+    .animate-slide-down {
+      animation: slideDown 0.3s ease-out;
+    }
+    
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121212;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #424242;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #616161;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-800 flex items-center justify-center p-4 relative overflow-hidden" id="mainBody">
+  <!-- Background pattern -->
+  <div class="absolute inset-0 opacity-5">
+    <div class="absolute inset-0" style="background-image: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 20px 20px;"></div>
+  </div>
+
+  <!-- Menu Button -->
+  <button id="menuBtn" class="absolute top-4 right-4 p-2 rounded-xl bg-gray-800/70 backdrop-blur-sm shadow-lg text-white hover:bg-gray-700/70 transition-all duration-200 z-50">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+  </button>
+
+  <!-- Sidebar Menu -->
+  <div id="sidebar" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-40">
+    <div id="menuContent" class="absolute right-0 top-0 h-full w-72 bg-gray-800/95 backdrop-blur-md shadow-xl transform translate-x-full transition-transform duration-300 ease-in-out">
+      <div class="p-6 h-full">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="text-xl font-bold text-white">Pengaturan</h2>
+          <button id="closeMenu" class="p-2 rounded-full hover:bg-gray-700/70">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x text-white"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+          </button>
+        </div>
+        
+        <div class="space-y-6">
+          <!-- Theme Section -->
+          <div class="animate-slide-down">
+            <h3 class="text-sm font-medium text-gray-400 mb-3">TEMA</h3>
+            <div class="grid grid-cols-5 gap-1">
+              <!-- Default Theme -->
+              <button class="w-8 h-8 rounded-lg bg-gray-800 border-2 border-white theme-option" data-theme="default"></button>
+              
+              <!-- Gradient Themes -->
+              <button class="w-8 h-8 rounded-lg bg-blue-900 border-2 border-gray-600 theme-option" data-theme="gradient1"></button>
+              <button class="w-8 h-8 rounded-lg bg-purple-900 border-2 border-gray-600 theme-option" data-theme="gradient2"></button>
+              <button class="w-8 h-8 rounded-lg bg-red-900 border-2 border-gray-600 theme-option" data-theme="gradient3"></button>
+              <button class="w-8 h-8 rounded-lg bg-green-900 border-2 border-gray-600 theme-option" data-theme="gradient4"></button>
+              <button class="w-8 h-8 rounded-lg bg-amber-900 border-2 border-gray-600 theme-option" data-theme="gradient5"></button>
+              <button class="w-8 h-8 rounded-lg bg-pink-900 border-2 border-gray-600 theme-option" data-theme="gradient6"></button>
+              <button class="w-8 h-8 rounded-lg bg-cyan-900 border-2 border-gray-600 theme-option" data-theme="gradient7"></button>
+              <button class="w-8 h-8 rounded-lg bg-indigo-900 border-2 border-gray-600 theme-option" data-theme="gradient8"></button>
+              <button class="w-8 h-8 rounded-lg bg-teal-900 border-2 border-gray-600 theme-option" data-theme="gradient9"></button>
+              <button class="w-8 h-8 rounded-lg bg-violet-900 border-2 border-gray-600 theme-option" data-theme="gradient10"></button>
+              <button class="w-8 h-8 rounded-lg bg-emerald-900 border-2 border-gray-600 theme-option" data-theme="gradient11"></button>
+              <button class="w-8 h-8 rounded-lg bg-sky-900 border-2 border-gray-600 theme-option" data-theme="gradient12"></button>
+              <button class="w-8 h-8 rounded-lg bg-orange-900 border-2 border-gray-600 theme-option" data-theme="gradient13"></button>
+              <button class="w-8 h-8 rounded-lg bg-fuchsia-900 border-2 border-gray-600 theme-option" data-theme="gradient14"></button>
+              <button class="w-8 h-8 rounded-lg bg-lime-900 border-2 border-gray-600 theme-option" data-theme="gradient15"></button>
+              <button class="w-8 h-8 rounded-lg bg-rose-900 border-2 border-gray-600 theme-option" data-theme="gradient16"></button>
+              <button class="w-8 h-8 rounded-lg bg-stone-900 border-2 border-gray-600 theme-option" data-theme="gradient17"></button>
+              <button class="w-8 h-8 rounded-lg bg-gray-900 border-2 border-gray-600 theme-option" data-theme="gradient18"></button>
+            </div>
+          </div>
+          
+          <!-- Credit Section -->
+          <div class="animate-slide-down">
+            <h3 class="text-sm font-medium text-gray-400 mb-3">KREDIT</h3>
+            <div class="space-y-3">
+              <p class="font-semibold text-white text-center">Split Bill Counter By • Belvawan</p>
+              <p class="text-xs text-gray-400 text-center">Split Bill Counter adalah alat perhitungan sederhana untuk membagi tagihan secara adil antar teman atau keluarga.</p>
+              <a href="https://sociabuzz.com/awwannn?fbclid=PAVERDUAMcEX5leHRuA2FlbQIxMAABp7Nr9vgcFVoytcCbUlT7HzB2h0DT60qvdmfTAftcWXN6XAvJH6lHQg9tUs1j_aem_DwXgsFG6jksUaBxWs2mkMA" target="_blank" class="block text-center text-blue-400 underline text-sm mx-auto">
+                Support saya beli kopi
+              </a>
+              <div class="border border-blue-500/50 rounded-full px-3 py-2 bg-gray-700/30 flex items-center justify-center gap-2 mx-auto">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-instagram text-blue-400"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                <span class="text-blue-400">@blvawannn</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="w-full max-w-md relative z-10">
+    <!-- Header -->
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-12 h-12 bg-gray-800/70 backdrop-blur-sm rounded-xl shadow-lg mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calculator text-white"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="16" y1="10" y2="10"/><line x1="8" x2="12" y1="14" y2="14"/></svg>
+      </div>
+      <h1 class="text-3xl font-bold text-white mb-2 drop-shadow">Split Bill</h1>
+      <p class="text-gray-400 text-sm">Hitung berapa yang harus dibayar setiap orang</p>
+    </div>
+
+    <!-- Calculator Card -->
+    <div class="bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6 space-y-6 border border-gray-700/50" id="calculatorCard">
+      <!-- Total Amount Input -->
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-gray-300 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-credit-card text-gray-400"><rect width="20" height="14" x="2" y="5" rx="2" ry="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          Jumlah Total (Rp)
+        </label>
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-white text-sm font-medium">Rp</span>
+          <input
+            type="text"
+            id="totalAmount"
+            placeholder="0"
+            class="w-full pl-10 pr-4 py-3 border border-gray-600/50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-800/50 backdrop-blur-sm text-lg font-medium text-white placeholder:text-gray-400"
+            inputmode="numeric"
+          />
+        </div>
+      </div>
+
+      <!-- Number of People Input -->
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-gray-300 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users text-gray-400"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Jumlah Orang
+        </label>
+        <div class="flex items-center border border-gray-600/50 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent bg-gray-800/50 backdrop-blur-sm">
+          <button
+            type="button"
+            id="decreasePeople"
+            class="px-4 py-3 bg-red-600/20 hover:bg-red-600/30 transition-colors text-red-400"
+          >
+            -
+          </button>
+          <input
+            type="number"
+            min="1"
+            id="numberOfPeople"
+            value="1"
+            class="flex-1 px-4 py-3 text-center border-x border-gray-600/50 focus:outline-none bg-transparent text-white"
+          />
+          <button
+            type="button"
+            id="increasePeople"
+            class="px-4 py-3 bg-green-600/20 hover:bg-green-600/30 transition-colors text-green-400"
+          >
+            +
+          </button>
+        </div>
+      </div>
+
+      <!-- Calculate Button -->
+      <button
+        id="calculateBtn"
+        class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 rounded-xl font-semibold shadow-lg hover:from-blue-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-200 flex items-center justify-center gap-2"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-divide"><circle cx="12" cy="6" r="2"/><line x1="5" x2="19" y1="12" y2="12"/><circle cx="12" cy="18" r="2"/></svg>
+        Hitung
+      </button>
+
+      <!-- Reset Button -->
+      <button
+        id="resetBtn"
+        class="hidden w-full bg-gray-700/50 text-gray-300 py-2 rounded-xl font-medium hover:bg-gray-700/70 transition-colors"
+      >
+        Reset
+      </button>
+    </div>
+
+    <!-- Result Card -->
+    <div id="resultCard" class="hidden mt-6 bg-gray-800/80 backdrop-blur-md rounded-2xl shadow-2xl p-6 animate-fade-in border border-gray-700/50">
+      <div class="text-center">
+        <div class="inline-flex items-center justify-center w-12 h-12 bg-green-600/20 backdrop-blur-sm rounded-full mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-divide text-green-400"><circle cx="12" cy="6" r="2"/><line x1="5" x2="19" y1="12" y2="12"/><circle cx="12" cy="18" r="2"/></svg>
+        </div>
+        <h2 class="text-lg font-semibold text-white mb-1">Setiap orang membayar</h2>
+        <p id="perPersonAmount" class="text-3xl font-bold text-green-400 mb-2">
+          Rp 0
+        </p>
+        <p id="calculationDetails" class="text-sm text-gray-400">
+          Total: Rp 0 ÷ 1 orang
+        </p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-8 text-xs text-gray-500">
+      <p>©2025 Belvawan • Semua Hak Dilindungi</p>
+    </div>
+  </div>
+
+  <script>
+    // Menu functionality
+    const menuBtn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const menuContent = document.getElementById('menuContent');
+    const closeMenu = document.getElementById('closeMenu');
+    const mainBody = document.getElementById('mainBody');
+    const calculatorCard = document.getElementById('calculatorCard');
+    const themeOptions = document.querySelectorAll('.theme-option');
+
+    let isMenuOpen = false;
+
+    function toggleMenu() {
+      if (!isMenuOpen) {
+        // Open menu
+        sidebar.classList.remove('hidden');
+        setTimeout(() => {
+          menuContent.classList.add('transform', 'translate-x-0');
+        }, 10);
+        
+        // Change menu button text to "Tutup"
+        menuBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>';
+      } else {
+        // Close menu
+        menuContent.classList.remove('transform', 'translate-x-0');
+        setTimeout(() => {
+          sidebar.classList.add('hidden');
+        }, 300);
+        
+        // Change button text back to menu icon
+        menuBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>';
+      }
+      
+      isMenuOpen = !isMenuOpen;
+    }
+
+    menuBtn.addEventListener('click', toggleMenu);
+    closeMenu.addEventListener('click', toggleMenu);
+
+    sidebar.addEventListener('click', (e) => {
+      if (e.target === sidebar) {
+        toggleMenu();
+      }
+    });
+
+    // Theme functionality
+    themeOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        const theme = option.getAttribute('data-theme');
+        
+        // Remove all theme classes
+        mainBody.className = mainBody.className.replace(/from-[^\s]+|via-[^\s]+|to-[^\s]+/g, '');
+        calculatorCard.className = calculatorCard.className.replace(/from-[^\s]+|via-[^\s]+|to-[^\s]+|bg-[^\s]+/g, '');
+        
+        // Remove active border from all themes
+        themeOptions.forEach(opt => {
+          opt.classList.remove('border-white');
+          opt.classList.add('border-gray-600');
+        });
+        
+        // Add active border to selected theme
+        option.classList.remove('border-gray-600');
+        option.classList.add('border-white');
+        
+        // Apply theme
+        switch(theme) {
+          case 'default':
+            mainBody.classList.add('bg-gradient-to-br', 'from-gray-900', 'via-black', 'to-gray-800');
+            calculatorCard.classList.add('bg-gray-800/80');
+            break;
+          case 'gradient1':
+            mainBody.classList.add('bg-gradient-to-br', 'from-blue-900', 'via-blue-800', 'to-blue-700');
+            calculatorCard.classList.add('bg-blue-900/40');
+            break;
+          case 'gradient2':
+            mainBody.classList.add('bg-gradient-to-br', 'from-purple-900', 'via-purple-800', 'to-purple-700');
+            calculatorCard.classList.add('bg-purple-900/40');
+            break;
+          case 'gradient3':
+            mainBody.classList.add('bg-gradient-to-br', 'from-red-900', 'via-red-800', 'to-red-700');
+            calculatorCard.classList.add('bg-red-900/40');
+            break;
+          case 'gradient4':
+            mainBody.classList.add('bg-gradient-to-br', 'from-green-900', 'via-green-800', 'to-green-700');
+            calculatorCard.classList.add('bg-green-900/40');
+            break;
+          case 'gradient5':
+            mainBody.classList.add('bg-gradient-to-br', 'from-amber-900', 'via-amber-800', 'to-amber-700');
+            calculatorCard.classList.add('bg-amber-900/40');
+            break;
+          case 'gradient6':
+            mainBody.classList.add('bg-gradient-to-br', 'from-pink-900', 'via-pink-800', 'to-pink-700');
+            calculatorCard.classList.add('bg-pink-900/40');
+            break;
+          case 'gradient7':
+            mainBody.classList.add('bg-gradient-to-br', 'from-cyan-900', 'via-cyan-800', 'to-cyan-700');
+            calculatorCard.classList.add('bg-cyan-900/40');
+            break;
+          case 'gradient8':
+            mainBody.classList.add('bg-gradient-to-br', 'from-indigo-900', 'via-indigo-800', 'to-indigo-700');
+            calculatorCard.classList.add('bg-indigo-900/40');
+            break;
+          case 'gradient9':
+            mainBody.classList.add('bg-gradient-to-br', 'from-teal-900', 'via-teal-800', 'to-teal-700');
+            calculatorCard.classList.add('bg-teal-900/40');
+            break;
+          case 'gradient10':
+            mainBody.classList.add('bg-gradient-to-br', 'from-violet-900', 'via-violet-800', 'to-violet-700');
+            calculatorCard.classList.add('bg-violet-900/40');
+            break;
+          case 'gradient11':
+            mainBody.classList.add('bg-gradient-to-br', 'from-emerald-900', 'via-emerald-800', 'to-emerald-700');
+            calculatorCard.classList.add('bg-emerald-900/40');
+            break;
+          case 'gradient12':
+            mainBody.classList.add('bg-gradient-to-br', 'from-sky-900', 'via-sky-800', 'to-sky-700');
+            calculatorCard.classList.add('bg-sky-900/40');
+            break;
+          case 'gradient13':
+            mainBody.classList.add('bg-gradient-to-br', 'from-orange-900', 'via-orange-800', 'to-orange-700');
+            calculatorCard.classList.add('bg-orange-900/40');
+            break;
+          case 'gradient14':
+            mainBody.classList.add('bg-gradient-to-br', 'from-fuchsia-900', 'via-fuchsia-800', 'to-fuchsia-700');
+            calculatorCard.classList.add('bg-fuchsia-900/40');
+            break;
+          case 'gradient15':
+            mainBody.classList.add('bg-gradient-to-br', 'from-lime-900', 'via-lime-800', 'to-lime-700');
+            calculatorCard.classList.add('bg-lime-900/40');
+            break;
+          case 'gradient16':
+            mainBody.classList.add('bg-gradient-to-br', 'from-rose-900', 'via-rose-800', 'to-rose-700');
+            calculatorCard.classList.add('bg-rose-900/40');
+            break;
+          case 'gradient17':
+            mainBody.classList.add('bg-gradient-to-br', 'from-stone-900', 'via-stone-800', 'to-stone-700');
+            calculatorCard.classList.add('bg-stone-900/40');
+            break;
+          case 'gradient18':
+            mainBody.classList.add('bg-gradient-to-br', 'from-gray-900', 'via-gray-800', 'to-gray-700');
+            calculatorCard.classList.add('bg-gray-900/40');
+            break;
+        }
+        
+        // Close menu after selecting theme
+        toggleMenu();
+      });
+    });
+
+    // Format number with dots as thousand separators
+    function formatNumber(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    // Parse formatted number back to float
+    function parseNumber(str) {
+      return parseFloat(str.replace(/\./g, '')) || 0;
+    }
+
+    // Format input as user types
+    const totalAmountInput = document.getElementById('totalAmount');
+    totalAmountInput.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\./g, '');
+      if (value) {
+        e.target.value = formatNumber(value);
+      }
+    });
+
+    // DOM elements
+    const numberOfPeopleInput = document.getElementById('numberOfPeople');
+    const decreasePeopleBtn = document.getElementById('decreasePeople');
+    const increasePeopleBtn = document.getElementById('increasePeople');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultCard = document.getElementById('resultCard');
+    const perPersonAmount = document.getElementById('perPersonAmount');
+    const calculationDetails = document.getElementById('calculationDetails');
+
+    // Event listeners
+    decreasePeopleBtn.addEventListener('click', () => {
+      const current = parseInt(numberOfPeopleInput.value) || 1;
+      if (current > 1) {
+        numberOfPeopleInput.value = current - 1;
+      }
+    });
+
+    increasePeopleBtn.addEventListener('click', () => {
+      const current = parseInt(numberOfPeopleInput.value) || 1;
+      numberOfPeopleInput.value = current + 1;
+    });
+
+    calculateBtn.addEventListener('click', () => {
+      const rawAmount = totalAmountInput.value;
+      const amount = parseNumber(rawAmount);
+      const people = parseInt(numberOfPeopleInput.value) || 1;
+
+      if (isNaN(amount) || amount <= 0) {
+        alert('Masukkan jumlah yang valid');
+        return;
+      }
+      
+      if (people <= 0) {
+        alert('Jumlah orang harus lebih dari 0');
+        return;
+      }
+      
+      const perPerson = amount / people;
+      
+      // Format numbers with dots as thousand separators
+      perPersonAmount.textContent = `Rp ${formatNumber(Math.round(perPerson))}`;
+      calculationDetails.textContent = `Total: Rp ${formatNumber(amount)} ÷ ${people} orang`;
+      
+      // Show result and reset button
+      resultCard.classList.remove('hidden');
+      resetBtn.classList.remove('hidden');
+      
+      // Add smooth animation when result appears
+      resultCard.classList.add('animate-scale-up');
+      setTimeout(() => {
+        resultCard.classList.remove('animate-scale-up');
+      }, 400);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      totalAmountInput.value = '';
+      numberOfPeopleInput.value = '1';
+      resultCard.classList.add('hidden');
+      resetBtn.classList.add('hidden');
+      
+      // Add smooth animation when result disappears
+      resultCard.classList.add('animate-scale-up');
+      setTimeout(() => {
+        resultCard.classList.remove('animate-scale-up');
+      }, 400);
+    });
+  </script>
+</body>
+</html>
